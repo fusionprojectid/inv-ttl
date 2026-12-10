@@ -14,11 +14,17 @@ Website: [Invoice Tritunggal Lancar](https://fusionprojectid.github.io/inv-ttl/)
 ## Fitur bersama (kedua template)
 
 - Tabel item dengan baris otomatis, subtotal, dan total yang dihitung otomatis.
-- **Print** dan **Download PDF** (`Invoice-YYYY-MM-DD-Nama Klien.pdf`) selalu memakai template yang sedang aktif.
+- **Tersimpan otomatis** di browser (localStorage): memuat ulang halaman tidak menghapus isian. Status penyimpanan tampil di bawah tombol.
+- **Data klien dipakai bersama**: Kepada, Jabatan, Instansi, dan Alamat yang diisi di satu template langsung muncul di template lain.
+- **Hapus baris** lewat tombol × di kanan tiap baris (tidak ikut tercetak).
+- **Invoice Baru** (klik dua kali untuk konfirmasi): mengosongkan item, DP/diskon, dan data klien template aktif; tanggal jadi hari ini dan nomor urut naik bila tanggalnya sama. Catatan dan ketentuan garansi tetap.
+- **Kolom angka** hanya menerima angka positif. Format Indonesia: titik = ribuan, koma = desimal (Qty `1,5` atau `1.5`). Harga berdesimal dibulatkan ke rupiah terdekat. Huruf dan tanda minus ditolak dengan tanda merah singkat.
+- **Layar ponsel**: lembar A4 diperkecil otomatis agar pas di layar; hasil cetak dan PDF tetap A4.
+- **Print** dan **Download PDF** (`Invoice-YYYY-MM-DD-Nama Klien.pdf`, tanggal mengikuti tanggal invoice) selalu memakai template yang sedang aktif.
 
 ## Template Advertising
 
-Nomor invoice otomatis `TTL-YYMMDD-001` (nomor order dapat diedit), tanggal otomatis dengan kalender, contoh isian klien abu-abu yang tidak ikut tercetak, serta pilihan **Tampilkan tanda tangan dan nama** (bila dimatikan, garis dan ruang tanda tangan tetap tersedia untuk tanda tangan manual).
+Nomor invoice otomatis `TTL-YYMMDD-001` (YYMMDD mengikuti tanggal invoice; nomor order dapat diedit), tanggal otomatis dengan kalender, contoh isian klien abu-abu yang tidak ikut tercetak, serta pilihan **Tampilkan tanda tangan dan nama** (bila dimatikan, garis dan ruang tanda tangan tetap tersedia untuk tanda tangan manual).
 
 Header Tritunggal Lancar Advertising, data klien (Kepada, Jabatan, Instansi, Alamat), item dengan Harga × Qty, **DP**, informasi pembayaran transfer BCA, dan tanda tangan.
 
@@ -53,7 +59,9 @@ Pilihan "Tampilkan tanda tangan dan nama" berlaku untuk tanda tangan Penjual di 
 inv-ttl/
 ├── index.html         # Dua lembar invoice (Advertising & FusionProject Studio) + pemilih template
 ├── style.css          # Tampilan bersama, gaya khusus FusionProject Studio, dan aturan cetak
-├── script.js          # Logika per lembar (setupInvoice), pemilih template, terbilang, ekspor PDF
+├── script.js          # Logika per lembar, simpan otomatis, validasi angka, pemilih template, ekspor PDF
+├── vendor/            # html2pdf.js 0.10.1 & Font Awesome 6.5.0 (lokal, tanpa CDN)
+├── .github/workflows/pages.yml  # Deploy GitHub Pages + versi aset otomatis
 ├── TTL logo.png       # Logo Advertising
 ├── FusionProject Studio.png   # Logo FusionProject Studio
 ├── ttd dian.png       # Gambar tanda tangan
@@ -68,29 +76,37 @@ Tidak diperlukan build. Buka `index.html` di browser. Untuk ekspor PDF, gunakan 
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Buka `http://127.0.0.1:8080` (atau `http://127.0.0.1:8080/#computer`). Koneksi internet diperlukan untuk memuat Font Awesome 6.5.0 dan html2pdf.js 0.10.1 dari CDN.
+Buka `http://127.0.0.1:8080` (atau `http://127.0.0.1:8080/#fusionproject`). Font Awesome dan html2pdf.js sudah ada di folder `vendor/`, jadi ikon dan PDF tetap jalan tanpa internet. Bila folder `vendor/` tidak ikut terunggah, tombol PDF otomatis mencoba memuat html2pdf.js dari CDN.
+
+## Memperbarui GitHub Pages
+
+Repositori sudah berisi workflow `.github/workflows/pages.yml`. Aktifkan sekali di **Settings → Pages → Build and deployment → Source: GitHub Actions**. Setelah itu:
+
+- Setiap commit ke branch `main`/`master` otomatis dideploy, dan penanda `?v=__BUILD__` di `index.html` diganti kode commit. Browser selalu memuat `style.css` dan `script.js` terbaru; tidak perlu menaikkan versi manual.
+- Unggah semua file yang berubah dalam **satu commit** (lewat *Add file → Upload files* bisa memilih banyak file sekaligus), termasuk folder `vendor/` pada unggahan pertama.
+- Jangan mengganti tulisan `__BUILD__` di `index.html`.
 
 ## Mengubah tampilan dan informasi
 
 - Identitas perusahaan, rekening, dan nama penanda tangan ada di `index.html` (cari `sheetAdvertising` dan `sheetComputer`). Header FusionProject Studio: alamat sama dengan Advertising (Pakis, Kab. Malang dan Temas, Kota Batu); fusionprojecti.d@gmail.com; WhatsApp +6281 331 421 031; Instagram @fusionproject.id. Tanda tangan Penjual masih Ardian Kustomo.
-- Warna ada di `:root` pada `style.css`; gaya khusus FusionProject Studio berada di bagian `TEMPLATE TTL COMPUTER`.
-- Item contoh dan awalan nomor invoice tiap template diatur di bagian bawah `script.js` (objek `invoices`).
+- Warna ada di `:root` pada `style.css`; gaya khusus FusionProject Studio berada di bagian `TEMPLATE FUSIONPROJECT STUDIO`.
+- Item contoh diatur di `script.js` (`ADVERTISING_SAMPLE`, `COMPUTER_SAMPLE`); awalan nomor invoice di `setupMeta(root, 'TTL-')` / `'FPS-'`. Contoh hanya muncul saat belum ada data tersimpan.
 - Template baru dapat ditambah dengan menyalin salah satu `div.sheet` di `index.html`, menambah tombol di `.template-switch`, dan mendaftarkannya di objek `invoices` serta `TITLES`.
 
 ## Keterbatasan saat ini
 
-- Data hanya berada di halaman yang sedang dibuka; memuat ulang menghapus perubahan. Data kedua template juga tidak saling berbagi.
-- Belum ada tombol hapus baris; kosongkan isinya bila tidak diperlukan.
-- Validasi angka belum lengkap (qty desimal dipotong, nilai negatif belum ditolak). Masukkan harga tanpa pecahan desimal.
-- Tata letak menggunakan lebar A4 dan belum dioptimalkan untuk layar ponsel.
-- Saat memperbarui GitHub Pages, unggah `index.html`, `style.css`, dan `script.js` bersama-sama dan naikkan parameter versi `?v=` pada HTML.
-- Ekspor PDF bergantung pada CDN; bila gagal, gunakan **Print** lalu **Save as PDF**.
+- Data tersimpan hanya di browser dan perangkat yang dipakai; tidak tersinkron ke perangkat lain, dan hilang bila data situs/browser dihapus. Mode privat bisa menolak penyimpanan (ada peringatan di bawah tombol).
+- Hanya satu invoice aktif per template; invoice lama tidak diarsipkan. Simpan PDF-nya sebelum menekan **Invoice Baru**.
+- Di ponsel, tampilan lembar diperkecil (bukan ditata ulang), jadi perbesar layar dengan dua jari bila tulisan terlalu kecil.
 
 ## Pemeriksaan manual
 
-1. Ganti template lewat tombol atas; pastikan URL berubah menjadi `#advertising` / `#computer`.
-2. **Advertising**: harga `100000`, Qty `2` → subtotal Rp200.000; DP `50000` → total Rp150.000.
+1. Ganti template lewat tombol atas; pastikan URL berubah menjadi `#advertising` / `#fusionproject`.
+2. **Advertising**: harga `100000`, Qty `2` → subtotal Rp 200.000; DP `50000` → total Rp 150.000. Qty `1,5` → subtotal Rp 150.000. Ketik `-` atau huruf di Harga → ditolak.
 3. **FusionProject Studio**: awalnya Sub Total, Sudah dibayar, dan Total sama-sama 13.000.000 dan Sisa 0. Isi Diskon item `500000` → Sub Total 12.500.000; isi Biaya Lain - Lain `50000` → Total 12.550.000; isi Sudah dibayar `10000000` → Sisa 2.550.000.
 4. Isi **Kepada** pada template FusionProject Studio → nama otomatis muncul di bawah tanda tangan Pelanggan.
 5. Isi kode pada baris terakhir → baris kosong baru muncul.
-6. Cetak/Download PDF dan pastikan invoice tetap satu halaman A4 serta contoh isian abu-abu tidak tercetak.
+6. Isi **Kepada** di Advertising → nama yang sama muncul di FusionProject Studio.
+7. Muat ulang halaman → semua isian masih ada. Tekan × pada baris → baris hilang dan nomor urut dirapikan.
+8. Buka di ponsel (atau lebar jendela < 820px) → lembar pas di layar tanpa geser ke samping.
+9. Cetak/Download PDF dan pastikan invoice tetap satu halaman A4, tombol × dan contoh isian abu-abu tidak tercetak.

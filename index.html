@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Invoice – Tritunggal Lancar</title>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link rel="stylesheet" href="style.css?v=20261210-3">
+<link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="style.css?v=__BUILD__">
 
 </head>
 
@@ -72,22 +72,22 @@ INVOICE
 
 <div class="meta-row">
 <div class="label">Kepada</div>
-<div class="value client-field js-client" contenteditable="plaintext-only" role="textbox" aria-label="Nama Klien" data-placeholder="Nama Klien" data-empty="true"></div>
+<div class="value client-field js-client" contenteditable="plaintext-only" role="textbox" data-field="nama" aria-label="Nama Klien" data-placeholder="Nama Klien" data-empty="true"></div>
 </div>
 
 <div class="meta-row">
 <div class="label">Jabatan</div>
-<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Jabatan Klien" data-placeholder="Jabatan Klien" data-empty="true"></div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" data-field="jabatan" aria-label="Jabatan Klien" data-placeholder="Jabatan Klien" data-empty="true"></div>
 </div>
 
 <div class="meta-row">
 <div class="label"><i class="fa-solid fa-building"></i> Instansi</div>
-<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Nama Instansi" data-placeholder="Nama Instansi" data-empty="true"></div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" data-field="instansi" aria-label="Nama Instansi" data-placeholder="Nama Instansi" data-empty="true"></div>
 </div>
 
 <div class="meta-row">
 <div class="label"><i class="fa-solid fa-location-dot"></i> Alamat</div>
-<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Alamat Klien" data-placeholder="Jl. Contoh Alamat No. 123" data-empty="true"></div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" data-field="alamat" aria-label="Alamat Klien" data-placeholder="Jl. Contoh Alamat No. 123" data-empty="true"></div>
 </div>
 
 </section>
@@ -102,6 +102,7 @@ INVOICE
 <th class="col-price">Harga</th>
 <th class="col-qty">Qty</th>
 <th class="col-sub">Subtotal</th>
+<th class="row-tools" aria-hidden="true"></th>
 </tr>
 </thead>
 
@@ -153,7 +154,7 @@ INVOICE
 
 <div class="line">
 <div>DP</div>
-<div contenteditable class="js-deduct">Rp0</div>
+<div class="js-deduct" contenteditable="plaintext-only" data-num="money-rp" inputmode="numeric" role="textbox" aria-label="DP">Rp0</div>
 </div>
 
 <hr>
@@ -239,22 +240,22 @@ INVOICE
 
 <div class="meta-row">
 <div class="label">Kepada</div>
-<div class="value client-field js-client" contenteditable="plaintext-only" role="textbox" aria-label="Nama Klien" data-placeholder="Nama Klien" data-empty="true"></div>
+<div class="value client-field js-client" contenteditable="plaintext-only" role="textbox" data-field="nama" aria-label="Nama Klien" data-placeholder="Nama Klien" data-empty="true"></div>
 </div>
 
 <div class="meta-row">
 <div class="label">Jabatan</div>
-<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Jabatan Klien" data-placeholder="Jabatan Klien" data-empty="true"></div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" data-field="jabatan" aria-label="Jabatan Klien" data-placeholder="Jabatan Klien" data-empty="true"></div>
 </div>
 
 <div class="meta-row">
 <div class="label"><i class="fa-solid fa-building"></i> Instansi</div>
-<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Nama Instansi" data-placeholder="Nama Instansi" data-empty="true"></div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" data-field="instansi" aria-label="Nama Instansi" data-placeholder="Nama Instansi" data-empty="true"></div>
 </div>
 
 <div class="meta-row">
 <div class="label"><i class="fa-solid fa-location-dot"></i> Alamat</div>
-<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Alamat Klien" data-placeholder="Jl. Contoh Alamat No. 123" data-empty="true"></div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" data-field="alamat" aria-label="Alamat Klien" data-placeholder="Jl. Contoh Alamat No. 123" data-empty="true"></div>
 </div>
 
 </section>
@@ -274,6 +275,7 @@ INVOICE
 <th class="c-sn">Nomor Seri</th>
 <th class="c-garansi">Garansi</th>
 <th class="c-lengkap">Kelengkapan</th>
+<th class="row-tools" aria-hidden="true"></th>
 </tr>
 </thead>
 
@@ -331,17 +333,17 @@ INVOICE
 
 <div class="c-line">
 <div>Diskon :</div>
-<div class="js-deduct" contenteditable="plaintext-only">0</div>
+<div class="js-deduct" contenteditable="plaintext-only" data-num="money" inputmode="numeric" role="textbox" aria-label="Diskon">0</div>
 </div>
 
 <div class="c-line">
 <div>Biaya Lain - Lain :</div>
-<div class="js-fee" contenteditable="plaintext-only">0</div>
+<div class="js-fee" contenteditable="plaintext-only" data-num="money" inputmode="numeric" role="textbox" aria-label="Biaya lain-lain">0</div>
 </div>
 
 <div class="c-line">
 <div>Sudah dibayar :</div>
-<div class="js-paid" contenteditable="plaintext-only">13.000.000</div>
+<div class="js-paid" contenteditable="plaintext-only" data-num="money" inputmode="numeric" role="textbox" aria-label="Sudah dibayar">13.000.000</div>
 </div>
 
 <div class="c-line">
@@ -362,15 +364,17 @@ INVOICE
 
 <div class="export-btn">
 <label class="signature-option"><input type="checkbox" id="showSignature" checked> Tampilkan tanda tangan dan nama</label>
-<button id="addItemBtn">Tambah Item</button>
-<button id="printBtn">Print</button>
-<button id="exportPDF">Download PDF</button>
+<button type="button" id="newInvoiceBtn" class="btn-secondary">Invoice Baru</button>
+<button type="button" id="addItemBtn">Tambah Item</button>
+<button type="button" id="printBtn">Print</button>
+<button type="button" id="exportPDF">Download PDF</button>
+<p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
 </div>
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="script.js?v=20261210-3"></script>
+<script src="vendor/html2pdf.bundle.min.js"></script>
+<script src="script.js?v=__BUILD__"></script>
 
 </body>
 </html>
