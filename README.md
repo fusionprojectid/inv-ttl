@@ -72,7 +72,7 @@ Buka `http://127.0.0.1:8080` (atau `http://127.0.0.1:8080/#computer`). Koneksi i
 
 ## Mengubah tampilan dan informasi
 
-- Identitas perusahaan, rekening, dan nama penanda tangan ada di `index.html` (cari `sheetAdvertising` dan `sheetComputer`). Header FusionProject Studio: Jl. Dharma Bhakti, Ds. Kumpulrejo, Kec. Parengan, Kab. Tuban; fusionprojecti.d@gmail.com; WhatsApp +6281 331 421 031; Instagram @fusionproject.id. Tanda tangan Penjual masih Ardian Kustomo.
+- Identitas perusahaan, rekening, dan nama penanda tangan ada di `index.html` (cari `sheetAdvertising` dan `sheetComputer`). Header FusionProject Studio: alamat sama dengan Advertising (Pakis, Kab. Malang dan Temas, Kota Batu); fusionprojecti.d@gmail.com; WhatsApp +6281 331 421 031; Instagram @fusionproject.id. Tanda tangan Penjual masih Ardian Kustomo.
 - Warna ada di `:root` pada `style.css`; gaya khusus FusionProject Studio berada di bagian `TEMPLATE TTL COMPUTER`.
 - Item contoh dan awalan nomor invoice tiap template diatur di bagian bawah `script.js` (objek `invoices`).
 - Template baru dapat ditambah dengan menyalin salah satu `div.sheet` di `index.html`, menambah tombol di `.template-switch`, dan mendaftarkannya di objek `invoices` serta `TITLES`.
