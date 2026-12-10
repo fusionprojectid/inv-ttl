@@ -1,1 +1,44 @@
+# Deploy otomatis ke GitHub Pages setiap kali ada perubahan di branch utama.
+# Penanda __BUILD__ di index.html diganti dengan kode commit, sehingga browser
+# selalu memuat style.css dan script.js terbaru tanpa perlu menaikkan ?v= manual.
+#
+# Aktifkan sekali: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+name: Deploy GitHub Pages
 
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Isi versi aset dengan kode commit
+        run: |
+          BUILD="${GITHUB_SHA::8}"
+          sed -i "s/__BUILD__/${BUILD}/g" index.html
+          grep -n "?v=" index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
