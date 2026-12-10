@@ -225,7 +225,48 @@ header.header .contact-row div{gap:5px;}
 .c-totals{border:1px solid var(--line);font-size:12px;}
 .c-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);}
 .c-line div:last-child{min-width:70px;text-align:right;}
+/* Judul dokumen dua baris untuk Nota Penjualan */
+.doc-title .only-invoice,.doc-title .only-nota{display:block;}
+.doc-title .only-nota{font-size:18px;line-height:1.15;}
+.c-status .js-status{font-weight:800;letter-spacing:.5px;}
+.c-status .js-status[data-state="lunas"]{color:#12805c;}
+.c-status .js-status[data-state="belum"]{color:#b42318;}
 .c-line.c-grand{border-bottom:0;border-top:2px solid var(--brand);font-weight:800;font-size:13px;color:var(--brand);}
+
+/* ====================================================
+   JENIS DOKUMEN: Invoice (Tagihan) atau Nota Penjualan
+   Atribut data-doc pada .sheet menentukan teks mana yang tampil.
+   ==================================================== */
+.sheet[data-doc="invoice"] .only-nota,
+.sheet[data-doc="nota"] .only-invoice{display:none !important;}
+
+.doctype-switch{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;
+  width:max-content;max-width:100%;box-sizing:border-box;margin:0 auto 14px;
+}
+.doctype-label{font-size:13px;color:var(--muted);margin-right:6px;}
+.doctype-switch button{
+  border:0;cursor:pointer;padding:8px 14px;border-radius:999px;
+  background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);
+  font:600 13px/1 "Inter",system-ui;
+}
+.doctype-switch button[aria-pressed="true"]{background:var(--brand);color:#fff;box-shadow:none;}
+.doctype-switch button:not([aria-pressed="true"]):hover{background:var(--tint);}
+.app[data-template="fusionproject"] .doctype-switch button[aria-pressed="true"]{background:#273f95;}
+.app[data-template="fusionproject"] .doctype-switch button:not([aria-pressed="true"]):hover{background:#eef4fc;}
+
+/* Watermark LUNAS besar di kolom pembayaran. Transparan dan tidak menghalangi klik. */
+.pay-info,.c-totals{position:relative;}
+.paid-watermark{
+  position:absolute;left:50%;top:50%;z-index:2;
+  transform:translate(-50%,-50%) rotate(-14deg);
+  padding:0 18px;border:6px solid rgba(18,128,92,.30);border-radius:14px;
+  color:rgba(18,128,92,.30);
+  font-size:64px;font-weight:900;line-height:1.15;letter-spacing:6px;
+  white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none;
+}
+.paid-watermark[hidden]{display:none !important;}
+.c-totals .paid-watermark{font-size:40px;letter-spacing:3px;padding:0 10px;border-width:5px;border-radius:12px;}
 
 /* ====================================================
    TABEL: teks multi-baris, tombol hapus baris, kolom angka
@@ -258,6 +299,8 @@ tr:hover .row-del,.row-del:focus-visible{opacity:1;}
   .sheet{margin:0 auto;}
   .template-switch{max-width:100%;box-sizing:border-box;}
   .template-switch button{padding:8px 12px;font-size:13px;}
+  .doctype-switch{padding:0 8px;}
+  .doctype-label{flex-basis:100%;text-align:center;margin:0 0 2px;}
   .export-btn{padding:0 8px;}
   .export-btn button{flex:1 1 40%;padding:12px 10px;}
 }
@@ -273,5 +316,5 @@ tr:hover .row-del,.row-del:focus-visible{opacity:1;}
   .app{padding:0;margin:0;}
   .sheet{box-shadow:none;margin:0;height:auto;overflow:visible;zoom:1;}
   .row-del,.save-status{display:none;}
-  .export-btn,.template-switch{display:none;}
+  .export-btn,.template-switch,.doctype-switch{display:none;}
 }

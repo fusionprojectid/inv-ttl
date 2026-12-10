@@ -20,10 +20,17 @@
 <button type="button" data-template="fusionproject" aria-pressed="false"><i class="fa-solid fa-cube"></i> FusionProject Studio</button>
 </nav>
 
+<!-- PILIHAN JENIS DOKUMEN (berlaku untuk template yang sedang aktif) -->
+<nav class="doctype-switch" aria-label="Pilih jenis dokumen yang dicetak">
+<span class="doctype-label">Cetak sebagai:</span>
+<button type="button" data-doc="invoice" aria-pressed="true">Invoice (Tagihan)</button>
+<button type="button" data-doc="nota" aria-pressed="false">Nota Penjualan</button>
+</nav>
+
 <!-- ============================================================
      TEMPLATE 1 : TRITUNGGAL LANCAR ADVERTISING
      ============================================================ -->
-<div id="sheetAdvertising" class="sheet" data-template-sheet="advertising">
+<div id="sheetAdvertising" class="sheet" data-template-sheet="advertising" data-doc="invoice">
 
 <!-- HEADER -->
 <header class="header">
@@ -51,8 +58,9 @@ Pakis, Kab. Malang (65154)
 
 </div>
 
-<div class="invoice-area">
-INVOICE
+<div class="invoice-area doc-title">
+<span class="only-invoice">INVOICE</span>
+<span class="only-nota">NOTA<br>PENJUALAN</span>
 </div>
 
 </header>
@@ -61,7 +69,7 @@ INVOICE
 <section class="meta">
 
 <div class="meta-row">
-<div class="label">Invoice No.</div>
+<div class="label"><span class="only-invoice">Invoice No.</span><span class="only-nota">Nota No.</span></div>
 <div class="value"><span class="js-prefix">TTL-</span><span class="js-order" contenteditable="plaintext-only" role="textbox" aria-label="Nomor order bulan ini" spellcheck="false">001</span></div>
 </div>
 
@@ -116,6 +124,8 @@ INVOICE
 <div>
 
 <div class="pay-info">
+
+<div class="paid-watermark js-stamp" aria-hidden="true" hidden>LUNAS</div>
 
 <h4>PEMBAYARAN</h4>
 
@@ -191,7 +201,7 @@ INVOICE
 <!-- ============================================================
      TEMPLATE 2 : FUSIONPROJECT STUDIO (invoice penjualan laptop / komputer)
      ============================================================ -->
-<div id="sheetComputer" class="sheet sheet-computer" data-template-sheet="computer" hidden>
+<div id="sheetComputer" class="sheet sheet-computer" data-template-sheet="computer" data-doc="nota" hidden>
 
 <!-- HEADER -->
 <header class="header">
@@ -219,8 +229,9 @@ Pakis, Kab. Malang (65154)
 
 </div>
 
-<div class="invoice-area">
-INVOICE
+<div class="invoice-area doc-title">
+<span class="only-invoice">INVOICE</span>
+<span class="only-nota">NOTA<br>PENJUALAN</span>
 </div>
 
 </header>
@@ -229,7 +240,7 @@ INVOICE
 <section class="meta">
 
 <div class="meta-row">
-<div class="label">Invoice No.</div>
+<div class="label"><span class="only-invoice">Invoice No.</span><span class="only-nota">Nota No.</span></div>
 <div class="value"><span class="js-prefix">FPS-</span><span class="js-order" contenteditable="plaintext-only" role="textbox" aria-label="Nomor order bulan ini" spellcheck="false">001</span></div>
 </div>
 
@@ -326,6 +337,8 @@ INVOICE
 
 <div class="c-totals">
 
+<div class="paid-watermark js-stamp" aria-hidden="true" hidden>LUNAS</div>
+
 <div class="c-line">
 <div>Sub Total :</div>
 <div class="js-subtotal">0</div>
@@ -342,13 +355,18 @@ INVOICE
 </div>
 
 <div class="c-line">
-<div>Sudah dibayar :</div>
-<div class="js-paid" contenteditable="plaintext-only" data-num="money" inputmode="numeric" role="textbox" aria-label="Sudah dibayar">13.000.000</div>
+<div>Uang Muka :</div>
+<div class="js-paid" contenteditable="plaintext-only" data-num="money" inputmode="numeric" role="textbox" aria-label="Uang Muka">13.000.000</div>
 </div>
 
 <div class="c-line">
 <div>Sisa :</div>
 <div class="js-sisa">0</div>
+</div>
+
+<div class="c-line c-status">
+<div>Status :</div>
+<div class="js-status">-</div>
 </div>
 
 <div class="c-line c-grand">

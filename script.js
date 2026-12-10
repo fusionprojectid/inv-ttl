@@ -157,6 +157,8 @@ const text = (root, selector) => (root.querySelector(selector)?.textContent ?? '
 /* ====================================================
    BAGIAN BERSAMA: nomor invoice, tanggal, data klien
    ==================================================== */
+const DOC_TYPES = ['invoice', 'nota'];
+
 function setupMeta(root, prefix) {
   const $ = (selector) => root.querySelector(selector);
   const invoiceDate = $('.js-date');
@@ -183,8 +185,9 @@ function setupMeta(root, prefix) {
   });
 
   return {
-    get: () => ({ order: order.textContent.trim(), date: invoiceDate.value }),
+    get: () => ({ order: order.textContent.trim(), date: invoiceDate.value, doc: root.dataset.doc }),
     set(meta = {}) {
+      if (DOC_TYPES.includes(meta.doc)) root.dataset.doc = meta.doc;
       if (meta.order) order.textContent = meta.order;
       if (meta.date) invoiceDate.value = meta.date;
       syncInvoiceDate();
@@ -215,6 +218,7 @@ function setupAdvertising(root, saved) {
   const sumSubtotal = $('.js-subtotal');
   const sumGrand = $('.js-grand');
   const deduct = $('.js-deduct'); // DP
+  const stamp = $('.js-stamp');
   const meta = setupMeta(root, 'TTL-');
 
   function refreshNumbers() {
@@ -256,7 +260,10 @@ function setupAdvertising(root, saved) {
       tr.querySelector('.col-sub').textContent = idr.format(s);
     });
     sumSubtotal.textContent = idr.format(sub);
-    sumGrand.textContent = idr.format(Math.max(0, sub - parseMoney(deduct.textContent)));
+    const dp = parseMoney(deduct.textContent);
+    sumGrand.textContent = idr.format(Math.max(0, sub - dp));
+    // DP >= Subtotal -> watermark LUNAS di kolom pembayaran.
+    stamp.hidden = !(sub > 0 && dp >= sub);
   }
 
   function isRowFilled(tr) {
@@ -322,7 +329,7 @@ function setupAdvertising(root, saved) {
    TEMPLATE 2 : FUSIONPROJECT STUDIO
    Kolom: Kode | Deskripsi Barang | Qty | Satuan | Harga | Diskon | Total |
           Nomor Seri | Garansi | Kelengkapan
-   Ringkasan: Sub Total, Diskon, Biaya Lain - Lain, Sudah dibayar, Sisa, Total
+   Ringkasan: Sub Total, Diskon, Biaya Lain - Lain, Uang Muka, Sisa, Status, Total
    ==================================================== */
 const COMPUTER_SAMPLE = {
   kode: '110935',
@@ -345,6 +352,7 @@ function setupComputer(root, saved) {
   const el = {
     subtotal: $('.js-subtotal'), deduct: $('.js-deduct'), fee: $('.js-fee'),
     paid: $('.js-paid'), sisa: $('.js-sisa'), grand: $('.js-grand'),
+    status: $('.js-status'), stamp: $('.js-stamp'),
     note: $('.c-note-text'), terms: $('.c-terms')
   };
   const moneyFields = [el.deduct, el.fee, el.paid];
@@ -396,7 +404,13 @@ function setupComputer(root, saved) {
     const total = Math.max(0, sub - parseMoney(el.deduct.textContent) + parseMoney(el.fee.textContent));
     el.subtotal.textContent = num.format(sub);
     el.grand.textContent = num.format(total);
-    el.sisa.textContent = num.format(Math.max(0, total - parseMoney(el.paid.textContent)));
+    // Uang Muka >= Total -> otomatis LUNAS.
+    const paid = parseMoney(el.paid.textContent);
+    el.sisa.textContent = num.format(Math.max(0, total - paid));
+    const lunas = total > 0 && paid >= total;
+    el.status.textContent = total > 0 ? (lunas ? 'LUNAS' : 'BELUM LUNAS') : '-';
+    el.status.dataset.state = total > 0 ? (lunas ? 'lunas' : 'belum') : '';
+    el.stamp.hidden = !lunas;
   }
 
   const isRowFilled = (tr) =>
@@ -494,10 +508,12 @@ const invoices = {
   fusionproject: setupComputer(document.getElementById('sheetComputer'), savedSheets.fusionproject)
 };
 
-const TITLES = {
-  advertising: 'Invoice – Tritunggal Lancar Advertising',
-  fusionproject: 'Invoice – FusionProject Studio'
+const COMPANIES = {
+  advertising: 'Tritunggal Lancar Advertising',
+  fusionproject: 'FusionProject Studio'
 };
+const DOC_LABELS = { invoice: 'Invoice', nota: 'Nota Penjualan' };
+const docOf = (name) => invoices[name].root.dataset.doc === 'nota' ? 'nota' : 'invoice';
 
 /* ---------- Data klien dipakai bersama oleh kedua template ---------- */
 const clientFields = () => document.querySelectorAll('.client-field[data-field]');
@@ -593,7 +609,7 @@ function showTemplate(name, updateHash = true) {
     button.setAttribute('aria-pressed', String(button.dataset.template === name));
   });
   appEl.dataset.template = name;
-  document.title = TITLES[name];
+  refreshDocType();
   if (updateHash) {
     // Bisa ditolak di iframe/pratinjau terbatas; pergantian template tetap berjalan.
     try { history.replaceState(null, '', `#${name}`); } catch { /* abaikan */ }
@@ -601,6 +617,25 @@ function showTemplate(name, updateHash = true) {
 }
 templateButtons.forEach((button) => {
   button.addEventListener('click', () => showTemplate(button.dataset.template));
+});
+
+/* ---------- Jenis dokumen: Invoice (Tagihan) atau Nota Penjualan ----------
+   Dipilih terpisah untuk tiap template dan ikut tersimpan otomatis. */
+const docButtons = document.querySelectorAll('.doctype-switch button');
+
+function refreshDocType() {
+  const doc = docOf(activeTemplate);
+  docButtons.forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.doc === doc));
+  });
+  document.title = `${DOC_LABELS[doc]} – ${COMPANIES[activeTemplate]}`;
+}
+docButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    invoices[activeTemplate].root.dataset.doc = button.dataset.doc;
+    refreshDocType();
+    saveSoon();
+  });
 });
 // Tautan langsung: index.html#fusionproject membuka template FusionProject Studio.
 showTemplate(location.hash.slice(1), false);
@@ -648,7 +683,7 @@ newInvoiceBtn.addEventListener('click', () => {
   if (!newInvoiceBtn.classList.contains('confirming')) {
     newInvoiceBtn.classList.add('confirming');
     newInvoiceBtn.textContent = 'Klik lagi untuk mengosongkan';
-    setStatus('Item, DP/diskon, dan data klien akan dikosongkan. Nomor urut naik bila tanggalnya sama.', 'warn');
+    setStatus('Item, DP/diskon/uang muka, dan data klien akan dikosongkan. Nomor urut naik bila tanggalnya sama.', 'warn');
     confirmTimer = setTimeout(() => {
       newInvoiceBtn.classList.remove('confirming');
       newInvoiceBtn.textContent = 'Invoice Baru';
@@ -670,10 +705,10 @@ document.getElementById('printBtn').addEventListener('click', () => {
   try { window.print(); } catch { setStatus('Browser ini menolak perintah cetak.', 'warn'); }
 });
 
-function getInvoiceFilename(date, clientName) {
+function getInvoiceFilename(date, clientName, docName = 'Invoice') {
   const client = clientName.trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '')
     .replace(/\s+/g, ' ').replace(/[. ]+$/g, '').slice(0, 100).trim();
-  return `Invoice-${toDateValue(date)}-${client || 'Tanpa Nama Klien'}.pdf`;
+  return `${docName}-${toDateValue(date)}-${client || 'Tanpa Nama Klien'}.pdf`;
 }
 
 // html2pdf disimpan di folder vendor/. Bila file itu tidak ada, coba CDN sebagai cadangan.
@@ -711,7 +746,8 @@ document.getElementById('exportPDF').addEventListener('click', async (event) => 
 
   const opt = {
     margin: 0,
-    filename: getInvoiceFilename(fromDateValue(invoice.getState().date), invoice.clientName()),
+    filename: getInvoiceFilename(fromDateValue(invoice.getState().date), invoice.clientName(),
+      docOf(activeTemplate) === 'nota' ? 'Nota-Penjualan' : 'Invoice'),
     image: { type: 'jpeg', quality: 1 },
     html2canvas: {
       useCORS: true, scrollY: 0, scrollX: 0, scale: 2, backgroundColor: '#ffffff',
