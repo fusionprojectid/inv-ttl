@@ -168,6 +168,10 @@ tbody tr:hover{background:var(--tint);transition:.2s;}
 }
 .export-btn .btn-secondary{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);}
 .export-btn .btn-secondary.confirming{background:#b42318;color:#fff;box-shadow:none;}
+/* Tombol watermark LUNAS: hijau saat tampil, abu-abu saat disembunyikan */
+.export-btn #stampBtn i{margin-right:4px;}
+.export-btn #stampBtn[aria-pressed="true"]{background:#e7f5ef;color:#12805c;box-shadow:inset 0 0 0 1px #12805c;}
+.export-btn #stampBtn[aria-pressed="false"]{background:#fff;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);}
 .export-btn button:disabled{opacity:.6;cursor:progress;}
 .export-btn button:hover{opacity:0.9;}
 

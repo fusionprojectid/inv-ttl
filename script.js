@@ -262,7 +262,7 @@ function setupAdvertising(root, saved) {
     sumSubtotal.textContent = idr.format(sub);
     const dp = parseMoney(deduct.textContent);
     sumGrand.textContent = idr.format(Math.max(0, sub - dp));
-    // DP >= Subtotal -> watermark LUNAS di kolom pembayaran.
+    // DP >= Subtotal -> watermark LUNAS di kolom pembayaran (selalu otomatis).
     stamp.hidden = !(sub > 0 && dp >= sub);
   }
 
@@ -410,7 +410,7 @@ function setupComputer(root, saved) {
     const lunas = total > 0 && paid >= total;
     el.status.textContent = total > 0 ? (lunas ? 'LUNAS' : 'BELUM LUNAS') : '-';
     el.status.dataset.state = total > 0 ? (lunas ? 'lunas' : 'belum') : '';
-    el.stamp.hidden = !lunas;
+    el.stamp.hidden = !(lunas && root.dataset.stamp !== 'off');
   }
 
   const isRowFilled = (tr) =>
@@ -453,12 +453,14 @@ function setupComputer(root, saved) {
       fee: el.fee.textContent,
       paid: el.paid.textContent,
       note: el.note.textContent,
-      terms: getTerms()
+      terms: getTerms(),
+      stamp: root.dataset.stamp !== 'off'
     };
   }
 
   function setState(state) {
     meta.set(state);
+    root.dataset.stamp = state.stamp === false ? 'off' : 'on';
     loadRows(Array.isArray(state.rows) ? state.rows : []);
     el.deduct.textContent = state.deduct || '0';
     el.fee.textContent = state.fee || '0';
@@ -610,6 +612,7 @@ function showTemplate(name, updateHash = true) {
   });
   appEl.dataset.template = name;
   refreshDocType();
+  refreshStampBtn();
   if (updateHash) {
     // Bisa ditolak di iframe/pratinjau terbatas; pergantian template tetap berjalan.
     try { history.replaceState(null, '', `#${name}`); } catch { /* abaikan */ }
@@ -637,6 +640,33 @@ docButtons.forEach((button) => {
     saveSoon();
   });
 });
+/* ---------- Watermark LUNAS: tampil / sembunyi (hanya nota FusionProject Studio) ----------
+   Pilihan ikut tersimpan otomatis. Watermark hanya muncul bila syarat LUNAS
+   terpenuhi DAN tombol ini "Tampil". Di template Advertising tombol disembunyikan
+   dan watermark tetap otomatis. */
+const stampBtn = document.getElementById('stampBtn');
+const stampBtnLabel = document.getElementById('stampBtnLabel');
+
+function refreshStampBtn() {
+  stampBtn.hidden = activeTemplate !== 'fusionproject';
+  if (stampBtn.hidden) return;
+  const on = invoices.fusionproject.root.dataset.stamp !== 'off';
+  stampBtn.setAttribute('aria-pressed', String(on));
+  stampBtnLabel.textContent = `Watermark LUNAS: ${on ? 'Tampil' : 'Sembunyi'}`;
+}
+stampBtn.addEventListener('click', () => {
+  const inv = invoices[activeTemplate];
+  inv.root.dataset.stamp = inv.root.dataset.stamp === 'off' ? 'on' : 'off';
+  inv.calculate();
+  refreshStampBtn();
+  saveSoon();
+  if (inv.root.dataset.stamp === 'on') {
+    setStatus('Watermark LUNAS aktif; muncul otomatis saat pembayaran lunas.', 'info');
+  } else {
+    setStatus('Watermark LUNAS disembunyikan (tidak tampil di layar, cetak, maupun PDF).', 'info');
+  }
+});
+
 // Tautan langsung: index.html#fusionproject membuka template FusionProject Studio.
 showTemplate(location.hash.slice(1), false);
 window.addEventListener('hashchange', () => showTemplate(location.hash.slice(1), false));
