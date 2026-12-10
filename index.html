@@ -6,7 +6,7 @@
 <title>Invoice – Tritunggal Lancar</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link rel="stylesheet" href="style.css?v=20260908-3">
+<link rel="stylesheet" href="style.css?v=20261210-3">
 
 </head>
 
@@ -14,7 +14,16 @@
 
 <div class="app">
 
-<div id="sheet" class="sheet">
+<!-- PILIHAN TEMPLATE -->
+<nav class="template-switch" aria-label="Pilih template invoice">
+<button type="button" data-template="advertising" aria-pressed="true"><i class="fa-solid fa-print"></i> Advertising</button>
+<button type="button" data-template="fusionproject" aria-pressed="false"><i class="fa-solid fa-cube"></i> FusionProject Studio</button>
+</nav>
+
+<!-- ============================================================
+     TEMPLATE 1 : TRITUNGGAL LANCAR ADVERTISING
+     ============================================================ -->
+<div id="sheetAdvertising" class="sheet" data-template-sheet="advertising">
 
 <!-- HEADER -->
 <header class="header">
@@ -30,7 +39,7 @@
 <div class="company-info">
 <i class="fa-solid fa-location-dot"></i>
 Jl. Simpang Anggodo, Lowoksuruh RT05/RW09 No.38,
-Pakis, Kab. Malang (65154) 
+Pakis, Kab. Malang (65154)
 <br> <i class="fa-solid fa-location-dot"></i> Wukir VI A No.23, Temas, Kec. Batu, Kota Batu, Jawa Timur 65315 </br>
 </div>
 
@@ -53,38 +62,38 @@ INVOICE
 
 <div class="meta-row">
 <div class="label">Invoice No.</div>
-<div class="value" id="metaNo"><span id="invoicePrefix">TTL-</span><span id="invoiceOrder" contenteditable="plaintext-only" role="textbox" aria-label="Nomor order bulan ini" spellcheck="false">001</span></div>
+<div class="value"><span class="js-prefix">TTL-</span><span class="js-order" contenteditable="plaintext-only" role="textbox" aria-label="Nomor order bulan ini" spellcheck="false">001</span></div>
 </div>
 
 <div class="meta-row">
 <div class="label">Tanggal</div>
-<div class="value"><input type="date" id="metaDate" aria-label="Tanggal invoice"><span id="invoiceDateText" class="date-output"></span></div>
+<div class="value"><input type="date" class="pick js-date" aria-label="Tanggal invoice"><span class="pick-output date-output"></span></div>
 </div>
 
 <div class="meta-row">
 <div class="label">Kepada</div>
-<div class="value client-field" contenteditable="plaintext-only" id="metaClient" role="textbox" aria-label="Nama Klien" data-placeholder="Nama Klien" data-empty="true"></div>
+<div class="value client-field js-client" contenteditable="plaintext-only" role="textbox" aria-label="Nama Klien" data-placeholder="Nama Klien" data-empty="true"></div>
 </div>
 
 <div class="meta-row">
 <div class="label">Jabatan</div>
-<div class="value client-field" contenteditable="plaintext-only" id="metaJabatan" role="textbox" aria-label="Jabatan Klien" data-placeholder="Jabatan Klien" data-empty="true"></div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Jabatan Klien" data-placeholder="Jabatan Klien" data-empty="true"></div>
 </div>
 
 <div class="meta-row">
 <div class="label"><i class="fa-solid fa-building"></i> Instansi</div>
-<div class="value client-field" contenteditable="plaintext-only" id="metaInstansi" role="textbox" aria-label="Nama Instansi" data-placeholder="Nama Instansi" data-empty="true"></div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Nama Instansi" data-placeholder="Nama Instansi" data-empty="true"></div>
 </div>
 
 <div class="meta-row">
 <div class="label"><i class="fa-solid fa-location-dot"></i> Alamat</div>
-<div class="value client-field" contenteditable="plaintext-only" id="metaAlamatInstansi" role="textbox" aria-label="Alamat Klien" data-placeholder="Jl. Contoh Alamat No. 123" data-empty="true"></div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Alamat Klien" data-placeholder="Jl. Contoh Alamat No. 123" data-empty="true"></div>
 </div>
 
 </section>
 
 <!-- TABLE -->
-<table id="items">
+<table class="items">
 
 <thead>
 <tr>
@@ -139,26 +148,26 @@ INVOICE
 
 <div class="line">
 <div>Subtotal</div>
-<div id="sumSubtotal">Rp0</div>
+<div class="js-subtotal">Rp0</div>
 </div>
 
 <div class="line">
 <div>DP</div>
-<div contenteditable id="sumDP">Rp0</div>
+<div contenteditable class="js-deduct">Rp0</div>
 </div>
 
 <hr>
 
 <div class="grand line">
 <div>Total Tagihan</div>
-<div id="sumGrand">Rp0</div>
+<div class="js-grand">Rp0</div>
 </div>
 
 <hr>
 
 </div>
 
-<div class="signature" id="invoiceSignature">
+<div class="signature">
 
 <div class="sig-box">
 
@@ -178,8 +187,179 @@ INVOICE
 
 </div>
 
+<!-- ============================================================
+     TEMPLATE 2 : FUSIONPROJECT STUDIO (invoice penjualan laptop / komputer)
+     ============================================================ -->
+<div id="sheetComputer" class="sheet sheet-computer" data-template-sheet="computer" hidden>
+
+<!-- HEADER -->
+<header class="header">
+
+<div class="logo-area">
+<img src="FusionProject Studio.png" alt="Logo FusionProject Studio">
+</div>
+
+<div class="company-area">
+
+<h2 class="company-name">FUSIONPROJECT STUDIO</h2>
+
+<div class="company-info">
+<i class="fa-solid fa-location-dot"></i>
+Jl. Dharma Bhakti, Ds. Kumpulrejo, Kec. Parengan, Kab. Tuban
+</div>
+
+<div class="contact-row">
+<div><i class="fa-solid fa-envelope"></i>fusionprojecti.d@gmail.com</div>
+<div><i class="fa-brands fa-whatsapp"></i>+6281 331 421 031</div>
+<div><i class="fa-brands fa-instagram"></i>@fusionproject.id</div>
+</div>
+
+</div>
+
+<div class="invoice-area">
+INVOICE
+</div>
+
+</header>
+
+<!-- META -->
+<section class="meta">
+
+<div class="meta-row">
+<div class="label">Invoice No.</div>
+<div class="value"><span class="js-prefix">FPS-</span><span class="js-order" contenteditable="plaintext-only" role="textbox" aria-label="Nomor order bulan ini" spellcheck="false">001</span></div>
+</div>
+
+<div class="meta-row">
+<div class="label">Tanggal</div>
+<div class="value"><input type="date" class="pick js-date" aria-label="Tanggal invoice"><span class="pick-output date-output"></span></div>
+</div>
+
+<div class="meta-row">
+<div class="label">Kepada</div>
+<div class="value client-field js-client" contenteditable="plaintext-only" role="textbox" aria-label="Nama Klien" data-placeholder="Nama Klien" data-empty="true"></div>
+</div>
+
+<div class="meta-row">
+<div class="label">Jabatan</div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Jabatan Klien" data-placeholder="Jabatan Klien" data-empty="true"></div>
+</div>
+
+<div class="meta-row">
+<div class="label"><i class="fa-solid fa-building"></i> Instansi</div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Nama Instansi" data-placeholder="Nama Instansi" data-empty="true"></div>
+</div>
+
+<div class="meta-row">
+<div class="label"><i class="fa-solid fa-location-dot"></i> Alamat</div>
+<div class="value client-field" contenteditable="plaintext-only" role="textbox" aria-label="Alamat Klien" data-placeholder="Jl. Contoh Alamat No. 123" data-empty="true"></div>
+</div>
+
+</section>
+
+<!-- TABEL BARANG -->
+<table class="items c-items">
+
+<thead>
+<tr>
+<th class="c-kode">Kode</th>
+<th class="c-desc">Deskripsi Barang</th>
+<th class="c-qty">Qty</th>
+<th class="c-sat">Satuan</th>
+<th class="c-harga">Harga</th>
+<th class="c-diskon">Diskon</th>
+<th class="c-total">Total</th>
+<th class="c-sn">Nomor Seri</th>
+<th class="c-garansi">Garansi</th>
+<th class="c-lengkap">Kelengkapan</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+<!-- CATATAN, KETENTUAN, TOTAL -->
+<div class="c-bottom">
+
+<div class="c-left">
+
+<div class="c-note">
+<div class="c-note-label">Catatan :</div>
+<div class="c-note-text" contenteditable="plaintext-only" spellcheck="false">Pembayaran Cash.</div>
+</div>
+
+<div class="c-terms" contenteditable spellcheck="false">
+<ol>
+<li>GARANSI HILANG APABILA DISEBABKAN FAKTOR EKSTERNAL.</li>
+<li>SETELAH MASA GARANSI TOKO HABIS YANG BERLAKU ADALAH GARANSI SESUAI KEBIJAKAN SERVICE CENTER / DISTRIBUTOR, KAMI HANYA BANTU KLAIM.</li>
+</ol>
+</div>
+
+<div class="c-sign">
+
+<div class="c-sign-col">
+<div class="role">Pelanggan</div>
+<div class="sig-box">
+<div class="sig-pad"></div>
+<div class="signature-name js-buyer-name"></div>
+</div>
+</div>
+
+<div class="c-sign-col signature">
+<div class="role">Penjual</div>
+<div class="sig-box">
+<div class="sig-pad">
+<img src="ttd dian.png" alt="Tanda tangan Ardian Kustomo">
+</div>
+<div class="signature-name"><strong>Ardian Kustomo</strong></div>
+</div>
+</div>
+
+</div>
+
+</div>
+
+<div class="c-totals">
+
+<div class="c-line">
+<div>Sub Total :</div>
+<div class="js-subtotal">0</div>
+</div>
+
+<div class="c-line">
+<div>Diskon :</div>
+<div class="js-deduct" contenteditable="plaintext-only">0</div>
+</div>
+
+<div class="c-line">
+<div>Biaya Lain - Lain :</div>
+<div class="js-fee" contenteditable="plaintext-only">0</div>
+</div>
+
+<div class="c-line">
+<div>Sudah dibayar :</div>
+<div class="js-paid" contenteditable="plaintext-only">13.000.000</div>
+</div>
+
+<div class="c-line">
+<div>Sisa :</div>
+<div class="js-sisa">0</div>
+</div>
+
+<div class="c-line c-grand">
+<div>Total</div>
+<div class="js-grand">0</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
 <div class="export-btn">
-<label class="signature-option"><input type="checkbox" id="showSignature" aria-controls="invoiceSignature" checked> Tampilkan tanda tangan dan nama</label>
+<label class="signature-option"><input type="checkbox" id="showSignature" checked> Tampilkan tanda tangan dan nama</label>
 <button id="addItemBtn">Tambah Item</button>
 <button id="printBtn">Print</button>
 <button id="exportPDF">Download PDF</button>
@@ -188,7 +368,7 @@ INVOICE
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="script.js?v=20260908-4"></script>
+<script src="script.js?v=20261210-3"></script>
 
 </body>
 </html>
