@@ -159,6 +159,12 @@ const text = (root, selector) => (root.querySelector(selector)?.textContent ?? '
    ==================================================== */
 const DOC_TYPES = ['invoice', 'nota'];
 
+// Watermark LUNAS hanya bisa disembunyikan di mode Nota Penjualan.
+// Di mode Invoice tidak ada tombolnya, jadi watermark selalu otomatis.
+function stampForcedOff(root) {
+  return root.dataset.doc === 'nota' && root.dataset.stamp === 'off';
+}
+
 function setupMeta(root, prefix) {
   const $ = (selector) => root.querySelector(selector);
   const invoiceDate = $('.js-date');
@@ -262,8 +268,8 @@ function setupAdvertising(root, saved) {
     sumSubtotal.textContent = idr.format(sub);
     const dp = parseMoney(deduct.textContent);
     sumGrand.textContent = idr.format(Math.max(0, sub - dp));
-    // DP >= Subtotal -> watermark LUNAS di kolom pembayaran (selalu otomatis).
-    stamp.hidden = !(sub > 0 && dp >= sub);
+    // DP >= Subtotal -> watermark LUNAS di kolom pembayaran.
+    stamp.hidden = !(sub > 0 && dp >= sub) || stampForcedOff(root);
   }
 
   function isRowFilled(tr) {
@@ -294,12 +300,14 @@ function setupAdvertising(root, saved) {
         price: tr.querySelector('.col-price').textContent,
         qty: tr.querySelector('.col-qty').textContent
       })),
-      deduct: deduct.textContent
+      deduct: deduct.textContent,
+      stamp: root.dataset.stamp !== 'off'
     };
   }
 
   function setState(state) {
     meta.set(state);
+    root.dataset.stamp = state.stamp === false ? 'off' : 'on';
     loadRows(Array.isArray(state.rows) ? state.rows : []);
     deduct.textContent = state.deduct || idr.format(0);
     calculateTotal();
@@ -410,7 +418,7 @@ function setupComputer(root, saved) {
     const lunas = total > 0 && paid >= total;
     el.status.textContent = total > 0 ? (lunas ? 'LUNAS' : 'BELUM LUNAS') : '-';
     el.status.dataset.state = total > 0 ? (lunas ? 'lunas' : 'belum') : '';
-    el.stamp.hidden = !(lunas && root.dataset.stamp !== 'off');
+    el.stamp.hidden = !lunas || stampForcedOff(root);
   }
 
   const isRowFilled = (tr) =>
@@ -637,20 +645,22 @@ docButtons.forEach((button) => {
   button.addEventListener('click', () => {
     invoices[activeTemplate].root.dataset.doc = button.dataset.doc;
     refreshDocType();
+    refreshStampBtn();
+    invoices[activeTemplate].calculate();
     saveSoon();
   });
 });
-/* ---------- Watermark LUNAS: tampil / sembunyi (hanya nota FusionProject Studio) ----------
-   Pilihan ikut tersimpan otomatis. Watermark hanya muncul bila syarat LUNAS
-   terpenuhi DAN tombol ini "Tampil". Di template Advertising tombol disembunyikan
-   dan watermark tetap otomatis. */
+/* ---------- Watermark LUNAS: tampil / sembunyi (hanya mode Nota Penjualan) ----------
+   Dipilih terpisah untuk tiap template dan ikut tersimpan otomatis. Watermark hanya
+   muncul bila syarat LUNAS terpenuhi DAN tombol ini "Tampil". Di mode Invoice
+   tombol disembunyikan dan watermark tetap otomatis. */
 const stampBtn = document.getElementById('stampBtn');
 const stampBtnLabel = document.getElementById('stampBtnLabel');
 
 function refreshStampBtn() {
-  stampBtn.hidden = activeTemplate !== 'fusionproject';
+  stampBtn.hidden = docOf(activeTemplate) !== 'nota';
   if (stampBtn.hidden) return;
-  const on = invoices.fusionproject.root.dataset.stamp !== 'off';
+  const on = invoices[activeTemplate].root.dataset.stamp !== 'off';
   stampBtn.setAttribute('aria-pressed', String(on));
   stampBtnLabel.textContent = `Watermark LUNAS: ${on ? 'Tampil' : 'Sembunyi'}`;
 }

@@ -29,14 +29,14 @@ Cap **LUNAS** berupa watermark besar, transparan, dan miring, ditampilkan di **k
 - **Advertising**: muncul di blok *PEMBAYARAN* bila Subtotal > 0 dan **DP ≥ Subtotal** (Total Tagihan Rp0).
 - **FusionProject Studio**: muncul di kotak ringkasan (Sub Total sampai Total) bila Total > 0 dan **Uang Muka ≥ Total** (Status = LUNAS).
 
-### Tombol Watermark LUNAS (hanya FusionProject Studio)
+### Tombol Watermark LUNAS (hanya mode Nota Penjualan)
 
-Pada template **FusionProject Studio** (nota pembelian) ada tombol **Watermark LUNAS: Tampil / Sembunyi** di barisan tombol bawah. Pilihannya ikut tersimpan otomatis di browser (bawaan: Tampil). Di template **Advertising** tombol ini tidak muncul dan watermark tetap otomatis.
+Saat **Cetak sebagai: Nota Penjualan** dipilih, muncul tombol **Watermark LUNAS: Tampil / Sembunyi** di barisan tombol bawah. Tombol ini berlaku untuk template yang sedang aktif, disimpan terpisah per template, dan ikut tersimpan otomatis di browser (bawaan: Tampil). Di mode **Invoice (Tagihan)** tombol tidak muncul dan watermark tetap otomatis.
 
-- **Tampil**: watermark muncul otomatis saat Uang Muka ≥ Total (perilaku seperti biasa).
-- **Sembunyi**: watermark tidak tampil di layar, Print, maupun PDF, walaupun sudah lunas.
+- **Tampil**: watermark muncul otomatis saat syarat LUNAS terpenuhi (perilaku seperti biasa).
+- **Sembunyi**: watermark tidak tampil di layar, Print, maupun PDF, walaupun sudah lunas. Pilihan ini hanya berlaku selama mode Nota Penjualan; bila pindah ke mode Invoice, watermark kembali otomatis.
 - Tombol tidak bisa memaksa watermark muncul bila belum lunas.
-- Baris **Status** tetap menulis LUNAS / BELUM LUNAS; tombol hanya mengatur cap watermark-nya.
+- Baris **Status** di FusionProject Studio tetap menulis LUNAS / BELUM LUNAS; tombol hanya mengatur cap watermark-nya.
 
 ## Fitur bersama (kedua template)
 
@@ -141,5 +141,5 @@ Repositori sudah berisi workflow `.github/workflows/pages.yml`. Aktifkan sekali 
 8. Buka di ponsel (atau lebar jendela < 820px) → lembar pas di layar tanpa geser ke samping.
 9. Klik **Nota Penjualan** / **Invoice (Tagihan)** → judul, label nomor ("Nota No." / "Invoice No."), dan judul tab berubah; muat ulang halaman → pilihan tetap tersimpan, dan pilihan Advertising tidak mengubah FusionProject (dan sebaliknya).
 10. Advertising: isi DP sama dengan Subtotal → watermark LUNAS muncul di blok PEMBAYARAN; kurangi DP → hilang. FusionProject: Uang Muka ≥ Total → watermark di kotak ringkasan.
-    Di FusionProject Studio tekan **Watermark LUNAS: Tampil** → berubah menjadi *Sembunyi* dan watermark hilang; muat ulang halaman → pilihan tetap. Pindah ke Advertising → tombol tidak tampil dan watermark tetap otomatis.
+    Pilih **Nota Penjualan** → tombol **Watermark LUNAS** muncul; tekan hingga *Sembunyi* → watermark hilang. Pilih **Invoice (Tagihan)** → tombol hilang dan watermark kembali otomatis. Muat ulang halaman → pilihan Nota tetap tersimpan.
 11. Cetak/Download PDF dan pastikan invoice tetap satu halaman A4, tombol × dan contoh isian abu-abu tidak tercetak.
